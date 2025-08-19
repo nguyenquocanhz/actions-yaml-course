@@ -1,0 +1,33 @@
+name: Deploy static site to GitHub Pages
+on:
+  push: { branches: ["main"] }
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || '' }}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare site directory
+        run: |
+          rm -rf _site && mkdir -p _site
+          rsync -a --delete --exclude '.git' --exclude '.github' ./ _site/
+          if [ -n "${CUSTOM_DOMAIN}" ]; then
+            echo "${CUSTOM_DOMAIN}" > _site/CNAME
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,28 @@
+name: Reusable Deploy to Pages
+on:
+  workflow_call:
+    inputs:
+      path: { required: false, default: "_site", type: string }
+      custom_domain: { required: false, default: "", type: string }
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write CNAME
+        if: inputs.custom_domain != ''
+        run: |
+          mkdir -p "${{ inputs.path }}"
+          echo "${{ inputs.custom_domain }}" > "${{ inputs.path }}/CNAME"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: ${{ inputs.path }} }
+      - id: deploy
+        uses: actions/deploy-pages@v4

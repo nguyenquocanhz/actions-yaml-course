@@ -1,0 +1,8 @@
+name: Call Reusable Deploy
+on: { workflow_dispatch: {} }
+jobs:
+  use-reusable:
+    uses: your-org/your-repo/.github/workflows/reusable_deploy.yml@main
+    with:
+      path: "_site"
+      custom_domain: "docs.example.com"

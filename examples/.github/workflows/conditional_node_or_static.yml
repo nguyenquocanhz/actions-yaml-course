@@ -1,0 +1,48 @@
+name: Build (Node) or Copy (Static) then Deploy
+on:
+  push: { branches: ["main"] }
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  OUTPUT_DIR: ${{ vars.PAGES_OUTPUT_DIR || 'dist' }}
+  CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || '' }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: detect
+        run: echo "node=$([[ -f package.json ]] && echo 1 || echo 0)" >> $GITHUB_OUTPUT
+      - uses: actions/setup-node@v4
+        if: steps.detect.outputs.node == '1'
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+        if: steps.detect.outputs.node == '1'
+      - run: npm run build
+        if: steps.detect.outputs.node == '1'
+      - name: Prepare static
+        if: steps.detect.outputs.node == '0'
+        run: |
+          rm -rf "${{ env.OUTPUT_DIR }}" && mkdir -p "${{ env.OUTPUT_DIR }}"
+          rsync -a --delete --exclude '.git' --exclude '.github' ./ "${{ env.OUTPUT_DIR }}/"
+      - name: Write CNAME
+        if: env.CUSTOM_DOMAIN != ''
+        run: echo "${CUSTOM_DOMAIN}" > "${{ env.OUTPUT_DIR }}/CNAME"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: ${{ env.OUTPUT_DIR }} }
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

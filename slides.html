@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YAML GitHub Actions — Slides</title>
+    <link rel="stylesheet" href="https://unpkg.com/reveal.js@5/dist/reveal.css">
+    <link rel="stylesheet" href="https://unpkg.com/reveal.js@5/dist/theme/black.css" id="theme">
+    <style>
+        code {
+            background: #111;
+            color: #eee;
+            padding: 2px 4px;
+            border-radius: 6px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+            <section>
+                <h2>YAML GitHub Actions — Từ A → Z</h2>
+                <p>CI/CD an toàn • Tái sử dụng workflow • Deploy Pages</p>
+            </section>
+            <section>
+                <h3>YAML 101</h3>
+                <pre><code>name: Hello
+on: push
+jobs: { run: { runs-on: ubuntu-latest, steps: [ {uses: actions/checkout@v4}, {run: "echo Xin chào"} ] } }</code></pre>
+            </section>
+            <section>
+                <h3>Triggers & Conditionals</h3>
+                <pre><code>on: { push: {branches: ["main"]}, workflow_dispatch: {} }
+jobs: { build: { if: "${{ github.ref == 'refs/heads/main' }}" } }</code></pre>
+            </section>
+            <section>
+                <h3>Pages chain</h3>
+                <pre><code>configure-pages → upload-pages-artifact → deploy-pages</code></pre>
+            </section>
+            <section>
+                <h3>Reusable</h3>
+                <pre><code>on: workflow_call</code></pre>
+            </section>
+        </div>
+    </div>
+    <script src="https://unpkg.com/reveal.js@5/dist/reveal.js"></script>
+    <script>Reveal.initialize({ hash: true, slideNumber: true });</script>
+</body>
+
+</html>
